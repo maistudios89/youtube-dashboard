@@ -5,22 +5,22 @@
    "name": "Cosmos In Minutes",
    "subscribers": 21,
    "start": "2026-12-24",
-   "videos": 25,
+   "videos": 27,
    "watch_hours": 1.8,
    "shorts_views": 7035,
    "exact": true,
-   "updated": "2026-12-29T17:30:05Z"
+   "updated": "2026-12-29T18:27:18Z"
   },
   {
    "handle": "TheWhatIfDay",
    "name": "The What If Day",
    "subscribers": 3,
    "start": "2026-12-25",
-   "videos": 16,
+   "videos": 18,
    "watch_hours": 0.3,
    "shorts_views": 204,
    "exact": true,
-   "updated": "2026-12-29T17:30:05Z"
+   "updated": "2026-12-29T18:27:18Z"
   },
   {
    "handle": "HappyTearsClub",
@@ -31,7 +31,7 @@
    "watch_hours": 0.0,
    "shorts_views": 46,
    "exact": false,
-   "updated": "2026-12-29T17:30:05Z"
+   "updated": "2026-12-29T18:27:18Z"
   }
  ]
 }
