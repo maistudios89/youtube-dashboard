@@ -68,8 +68,8 @@ function cell(c, [key, label, goal, window]) {
   if (now == null) {
     td.append(line("b", "–"), line("span", `? / ${show(goal)}`, "of"));
   } else {
-    const have = Math.floor(now);
-    const big = line("b", have >= goal ? "Done ✓" : show(goal - have) + " ");
+    const have = now < 100 ? now : Math.floor(now);
+    const big = line("b", have >= goal ? "Done ✓" : show(Math.ceil(goal - have)) + " ");
     if (have < goal) big.append(line("i", "needed"));
     td.append(big, line("span", `${show(have)} / ${show(goal)}`, "of"));
   }
@@ -84,8 +84,10 @@ function notes(channels) {
     "Days left are counted from the channel's first video. After that nothing is lost: YouTube always counts the last 365 days for watch hours and the last 90 days for Shorts."];
   if (!raised) out.push("From February 1, 2027 YouTube asks new applicants for 8,000 watch hours or 20 million Shorts views.");
   if (channels.some(c => c.watch_hours == null)) out.push("“–” means the number is not connected yet.");
-  if (channels.some(c => !c.exact)) out.push("Shorts views are all public views for now; YouTube may count fewer.");
-  if (channels.some(c => c.exact)) out.push("Watch hours and Shorts views come from YouTube Analytics, which runs 2 to 3 days behind. The final count is in YouTube Studio under Earn.");
+  out.push("For Shorts YouTube counts only engaged views, so the number is lower than the views on the channel page.");
+  const early = channels.filter(c => !c.exact).map(c => c.name);
+  if (early.length) out.push(`${early.join(" and ")}: YouTube has no counted Shorts views yet, so all public views are shown for now.`);
+  out.push("Watch hours and Shorts views come from YouTube Analytics, about 2 days behind. The final count is in YouTube Studio, under Earn.");
   document.getElementById("notes").replaceChildren(...out.map(t => line("li", t)));
 }
 let oldest = 0;

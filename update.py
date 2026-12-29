@@ -19,7 +19,10 @@ CHANNELS = {  # handle: channel id
     "TheWhatIfDay": "UCWJMI85-FDBSKG5izT1LoKA",
     "HappyTearsClub": "UC8znVW5dLB6BnClnJyUHvDA",
 }
-WATCH = {  # handle: address of the channel's script, once its owner has allowed it
+WATCH = {  # handle: address of the channel's script, once its owner has allowed it. It answers with totals only.
+    "CosmosInMinutes": "https://script.google.com/macros/s/AKfycbyWWGqyd--vm0gBKj91yd2RnBhi28MuXsVpMFKfMxUxB48fyX4ZTnODbc5gdwTnofO7ug/exec",
+    "TheWhatIfDay": "https://script.google.com/macros/s/AKfycbytlJFdfwZqnrtcbpTUthszUi86CYfh1KtftSua8XJzdR_bH1rjuDhYTF6NBYBHR9rCbg/exec",
+    "HappyTearsClub": "https://script.google.com/macros/s/AKfycbzNFCZZhIArzkJgKQ2H4WskLf_i2lhHHcPhBd8HmYu1d7fipK49jdOzA9AydrSVvqR2BA/exec",
 }
 SITE = Path(__file__).parent / "site"
 DATA = SITE / "data.json"
@@ -104,7 +107,8 @@ def watched(handle, cid):
         raise ValueError("the script answers for another channel")
     kind = lambda row: re.sub("[^a-z]", "", row[0].lower())
     minutes = sum(r[1] for r in data["last365days"] if kind(r) in ("videoondemand", "livestream"))
-    return round(minutes / 60, 1), sum(r[2] for r in data["last90days"] if kind(r) == "shorts")
+    # A new channel has no rows at all in its first days: no counted Shorts views to show yet.
+    return round(minutes / 60, 1), sum(r[2] for r in data["last90days"] if kind(r) == "shorts") if data["last365days"] else None
 
 
 def read(handle, cid, old):
@@ -130,13 +134,16 @@ def read(handle, cid, old):
         new["shorts_views"] = None
     if handle in WATCH:
         try:
-            new["watch_hours"], new["shorts_views"] = watched(handle, cid)
-            new["exact"] = True
+            new["watch_hours"], counted = watched(handle, cid)
+            if counted is not None:
+                new.update(shorts_views=counted, exact=True)
         except Exception as e:
             print(f"{handle}: watch hours not read, last ones kept ({type(e).__name__}: {e})", file=sys.stderr)
             Path("incomplete").touch()
+            if old.get("watch_hours") is not None:
+                new["watch_hours"] = old["watch_hours"]
             if old.get("exact"):
-                new.update({k: old[k] for k in ("watch_hours", "shorts_views", "exact")})
+                new.update(shorts_views=old["shorts_views"], exact=True)
     try:
         logo = re.sub(r"=s\d+", "=s176", meta["avatar"]["thumbnails"][0]["url"])
         (SITE / "logos" / f"{handle}.jpg").write_bytes(fetch(logo, tries=2))
