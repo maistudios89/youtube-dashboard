@@ -6,8 +6,7 @@
 <meta name="robots" content="noindex">
 <title>YouTube Monetization Dashboard</title>
 <style>
-:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--ink:#171716;--soft:#63625d;--line:#e4e3de;--warn:#9a4a00}
-@media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1c1c1a;--ink:#f4f3ef;--soft:#a9a79f;--line:#32312e;--warn:#ffb067}}
+:root{color-scheme:dark;--bg:#121211;--card:#1c1c1a;--ink:#f4f3ef;--soft:#a9a79f;--line:#32312e;--warn:#ffb067;--need:#ffd60a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1080px;margin:0 auto;padding:48px 24px}
@@ -21,7 +20,9 @@ th:first-child{text-align:left}
 td{vertical-align:top;white-space:nowrap;font-variant-numeric:tabular-nums}
 tbody th{vertical-align:middle}
 td b{display:block;font-size:25px;line-height:1.2;font-weight:650}
-td b i{font-style:normal;font-size:16px;font-weight:600}
+td .need{color:var(--need);font-size:18px;font-weight:700;margin-top:2px;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){td .need{animation:none}}
 td span{display:block;color:var(--soft);font-size:15px}
 td .days{color:var(--ink);font-size:16px;font-weight:650;margin-top:4px}
 .notes{color:var(--soft);font-size:14px;margin:20px 0 0;padding-left:18px}
@@ -40,8 +41,8 @@ img{width:56px;height:56px;border-radius:50%;flex:none;background:var(--line)}
  td{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line);text-align:right}
  td::before{content:attr(data-label);grid-column:1/-1;text-align:left;font-size:14px;font-weight:600;color:var(--soft)}
  td b{grid-column:1/-1;text-align:left;font-size:24px}
- td .of{grid-column:1;text-align:left}
- td .days{grid-column:2;margin:0}
+ td .need{grid-column:1;text-align:left;margin:0}
+ td .days{grid-column:1;text-align:left;margin:2px 0 0}
 }
 </style>
 </head>
@@ -60,30 +61,25 @@ const rows = document.getElementById("rows"), when = document.getElementById("wh
 // YouTube raises the entry bar for new applicants on February 1, 2027 (support.google.com/youtube/thread/451804019).
 const raised = Date.now() >= Date.parse("2027-02-01T08:00:00Z");
 const columns = [["subscribers", "Subscribers", 1000, 0], ["watch_hours", "Watch hours", raised ? 8000 : 4000, 365], ["shorts_views", "Shorts views", raised ? 20e6 : 10e6, 90]];
-const show = n => n.toLocaleString("en-US");
+const show = n => n.toLocaleString("en-US");   // leaves "?" as it is
 const line = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
 function cell(c, [key, label, goal, window]) {
   const td = document.createElement("td"), now = c[key];
   td.dataset.label = label;
-  if (now == null) {
-    td.append(line("b", "–"), line("span", `? / ${show(goal)}`, "of"));
-  } else {
-    const have = now < 100 ? now : Math.floor(now);
-    const big = line("b", have >= goal ? "Done ✓" : show(Math.ceil(goal - have)) + " ");
-    if (have < goal) big.append(line("i", "needed"));
-    td.append(big, line("span", `${show(have)} / ${show(goal)}`, "of"));
-  }
+  const have = now == null ? "?" : now < 100 ? now : Math.floor(now);
+  td.append(line("b", `${show(have)} / ${show(goal)}`));
+  if (now != null) td.append(now >= goal ? line("span", "Done ✓") : line("span", `${show(Math.ceil(goal - now))} needed`, "need"));
   if (window) {
     const left = c.start ? window - Math.floor((Date.now() - Date.parse(c.start)) / 864e5) : window;
     td.append(line("span", left > 0 ? `${left} days left` : `last ${window} days`, "days"));
-  } else td.append(line("span", "no time limit", "days"));
+  } else td.append(line("span", "No time limit", "days"));
   return td;
 }
 function notes(channels) {
   const out = ["To earn from ads: 1,000 subscribers, plus either the watch hours or the Shorts views. You don't need both.",
     "Days left are counted from the channel's first video. After that nothing is lost: YouTube always counts the last 365 days for watch hours and the last 90 days for Shorts."];
   if (!raised) out.push("From February 1, 2027 YouTube asks new applicants for 8,000 watch hours or 20 million Shorts views.");
-  if (channels.some(c => c.watch_hours == null)) out.push("“–” means the number is not connected yet.");
+  if (channels.some(c => c.watch_hours == null)) out.push("“?” means the number is not connected yet.");
   out.push("For Shorts YouTube counts only engaged views, so the number is lower than the views on the channel page.");
   const early = channels.filter(c => !c.exact).map(c => c.name);
   if (early.length) out.push(`${early.join(" and ")}: YouTube has no counted Shorts views yet, so all public views are shown for now.`);
