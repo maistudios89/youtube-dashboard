@@ -9,7 +9,7 @@
 :root{color-scheme:dark;--bg:#121211;--card:#1c1c1a;--ink:#f4f3ef;--soft:#a9a79f;--line:#32312e;--warn:#ffb067;--need:#ffd60a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:48px 24px}
+main{max-width:1180px;margin:0 auto;padding:48px 24px}
 h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
 #when{margin:0 0 28px;color:var(--soft)}
 #when.late{color:var(--warn)}
@@ -61,6 +61,9 @@ const rows = document.getElementById("rows"), when = document.getElementById("wh
 // Change this one line to true only after YouTube's own policy page shows the new bar in force (owner's wish: check first).
 const raised = false;
 const columns = [["subscribers", "Subscribers", 1000, 0], ["watch_hours", "Watch hours", raised ? 8000 : 4000, 365], ["shorts_views", "Shorts views", raised ? 20e6 : 10e6, 90]];
+// Last day to apply under today's targets, counted in California dates. Afterwards the normal time limits show again.
+const untilJan31 = Math.round((Date.parse("2027-01-31") - Date.parse(new Date().toLocaleDateString("en-CA", {timeZone: "America/Los_Angeles"}))) / 864e5);
+const days = n => `${n} ${n === 1 ? "day" : "days"} left`;
 const show = n => n.toLocaleString("en-US");   // leaves "?" as it is
 const line = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
 function cell(c, [key, label, goal, window]) {
@@ -69,15 +72,17 @@ function cell(c, [key, label, goal, window]) {
   const have = now == null ? "?" : now < 100 ? now : Math.floor(now);
   td.append(line("b", `${show(have)} / ${show(goal)}`));
   if (now != null) td.append(now >= goal ? line("span", "Done ✓") : line("span", `${show(Math.ceil(goal - now))} needed`, "need"));
-  if (window) {
+  if (key !== "shorts_views" && untilJan31 >= 0) td.append(line("span", untilJan31 ? `${days(untilJan31)} (till Jan 31)` : "Last day (Jan 31)", "days"));
+  else if (window) {
     const left = c.start ? window - Math.floor((Date.now() - Date.parse(c.start)) / 864e5) : window;
-    td.append(line("span", left > 0 ? `${left} days left` : `last ${window} days`, "days"));
+    td.append(line("span", left > 0 ? days(left) : `last ${window} days`, "days"));
   } else td.append(line("span", "No time limit", "days"));
   return td;
 }
 function notes(channels) {
   const out = ["To earn from ads: 1,000 subscribers, plus either the watch hours or the Shorts views. You don't need both.",
-    "Days left are counted from the channel's first video. After that nothing is lost: YouTube always counts the last 365 days for watch hours and the last 90 days for Shorts."];
+    ...(untilJan31 >= 0 ? ["January 31, 2027 is the last day to apply with today's targets. You can still apply later, but the target will be higher."] : []),
+    "Shorts days are counted from the channel's first video. After that nothing is lost: YouTube always counts the last 365 days for watch hours and the last 90 days for Shorts."];
   if (!raised) out.push("YouTube has announced that from February 1, 2027 it will ask new applicants for 8,000 watch hours or 20 million Shorts views.");
   if (channels.some(c => c.watch_hours == null)) out.push("“?” means the number is not connected yet.");
   out.push("For Shorts YouTube counts only engaged views, so the number is lower than the views on the channel page.");
