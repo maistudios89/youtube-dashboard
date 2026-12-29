@@ -58,7 +58,8 @@ img{width:56px;height:56px;border-radius:50%;flex:none;background:var(--line)}
 <script>
 const rows = document.getElementById("rows"), when = document.getElementById("when");
 // YouTube raises the entry bar for new applicants on February 1, 2027 (support.google.com/youtube/thread/451804019).
-const raised = Date.now() >= Date.parse("2027-02-01T08:00:00Z");
+// Change this one line to true only after YouTube's own policy page shows the new bar in force (owner's wish: check first).
+const raised = false;
 const columns = [["subscribers", "Subscribers", 1000, 0], ["watch_hours", "Watch hours", raised ? 8000 : 4000, 365], ["shorts_views", "Shorts views", raised ? 20e6 : 10e6, 90]];
 const show = n => n.toLocaleString("en-US");   // leaves "?" as it is
 const line = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
@@ -77,7 +78,7 @@ function cell(c, [key, label, goal, window]) {
 function notes(channels) {
   const out = ["To earn from ads: 1,000 subscribers, plus either the watch hours or the Shorts views. You don't need both.",
     "Days left are counted from the channel's first video. After that nothing is lost: YouTube always counts the last 365 days for watch hours and the last 90 days for Shorts."];
-  if (!raised) out.push("From February 1, 2027 YouTube asks new applicants for 8,000 watch hours or 20 million Shorts views.");
+  if (!raised) out.push("YouTube has announced that from February 1, 2027 it will ask new applicants for 8,000 watch hours or 20 million Shorts views.");
   if (channels.some(c => c.watch_hours == null)) out.push("“?” means the number is not connected yet.");
   out.push("For Shorts YouTube counts only engaged views, so the number is lower than the views on the channel page.");
   const early = channels.filter(c => !c.exact).map(c => c.name);
