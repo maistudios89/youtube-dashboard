@@ -65,7 +65,7 @@ const line = (tag, text, name) => { const e = document.createElement(tag); e.tex
 function cell(c, [key, label, goal, window]) {
   const td = document.createElement("td"), now = c[key];
   td.dataset.label = label;
-  if (now === null) {
+  if (now == null) {
     td.append(line("b", "–"), line("span", `? / ${show(goal)}`, "of"));
   } else {
     const have = Math.floor(now);
@@ -83,7 +83,7 @@ function notes(channels) {
   const out = ["To earn from ads: 1,000 subscribers, plus either the watch hours or the Shorts views. You don't need both.",
     "Days left are counted from the channel's first video. After that nothing is lost: YouTube always counts the last 365 days for watch hours and the last 90 days for Shorts."];
   if (!raised) out.push("From February 1, 2027 YouTube asks new applicants for 8,000 watch hours or 20 million Shorts views.");
-  if (channels.some(c => c.watch_hours === null)) out.push("“–” means the number is not connected yet.");
+  if (channels.some(c => c.watch_hours == null)) out.push("“–” means the number is not connected yet.");
   if (channels.some(c => !c.exact)) out.push("Shorts views are all public views for now; YouTube may count fewer.");
   if (channels.some(c => c.exact)) out.push("Watch hours and Shorts views come from YouTube Analytics, which runs 2 to 3 days behind. The final count is in YouTube Studio under Earn.");
   document.getElementById("notes").replaceChildren(...out.map(t => line("li", t)));

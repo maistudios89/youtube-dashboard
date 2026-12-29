@@ -66,15 +66,15 @@ def number(text):
 
 def tab(cid, name):
     """The first page of a channel tab, and the ids of all long videos and Shorts listed in it."""
-    for wait in (0, 3, 10):   # now and then YouTube sends the page without its data
+    for wait in (0, 3, 10, 20):   # now and then YouTube sends the page without its data
         time.sleep(wait)
         html = fetch(f"https://www.youtube.com/channel/{cid}/{name}?hl=en&gl=US").decode()
         m = re.search(r"var ytInitialData = (\{.*?\});</script>", html, re.S)
-        if m:
+        first = page = json.loads(m[1]) if m else {}
+        if {"header", "metadata", "contents"} <= set(first):
             break
     else:
         raise ValueError(f"no channel data in the {name} page")
-    first = page = json.loads(m[1])
     long, shorts = set(), set()
     for _ in range(200):
         long |= {v["contentId"] for v in find(page, "lockupViewModel") if v.get("contentType") == "LOCKUP_CONTENT_TYPE_VIDEO"}
