@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YouTube Channels Dashboard</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--ink:#171716;--soft:#63625d;--line:#e4e3de;--warn:#9a4a00}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1c1c1a;--ink:#f4f3ef;--soft:#a9a79f;--line:#32312e;--warn:#ffb067}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:48px 24px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+#when{margin:0 0 28px;color:var(--soft)}
+#when.late{color:var(--warn)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:20px 24px;text-align:right;border-top:1px solid var(--line)}
+thead th{border-top:0;font-size:14px;font-weight:600;color:var(--soft);padding-block:14px}
+th:first-child{text-align:left}
+td{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+tbody th a{display:flex;align-items:center;gap:16px;color:inherit;text-decoration:none;font-size:18px;font-weight:650}
+tbody th a:hover{text-decoration:underline}
+a:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:6px}
+img{width:56px;height:56px;border-radius:50%;flex:none;background:var(--line)}
+@media (max-width:680px){
+ main{padding:28px 16px}
+ h1{font-size:24px}
+ table,tbody{display:block;background:none;border:0;border-radius:0}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ tr{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;padding:16px}
+ tbody th{grid-column:1/-1;padding:0 0 14px;border:0}
+ td{padding:0;border:0;text-align:left;font-size:22px;align-self:end}
+ td::before{content:attr(data-label);display:block;font-size:13px;font-weight:500;color:var(--soft)}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>YouTube Channels</h1>
+<p id="when" role="status">Loading…</p>
+<table>
+<thead><tr><th scope="col">Channel</th><th scope="col">Subscribers</th><th scope="col">Long video views</th><th scope="col">Shorts views</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</main>
+<script>
+const rows = document.getElementById("rows"), when = document.getElementById("when");
+const columns = [["subscribers", "Subscribers"], ["long_views", "Long video views"], ["shorts_views", "Shorts views"]];
+let oldest = 0;
+function clock() {
+  if (!oldest) return;
+  const min = Math.max(0, Math.round((Date.now() - oldest) / 60000));
+  const ago = min < 1 ? "just now" : min < 60 ? `${min} min ago` : min < 2880 ? `${Math.floor(min / 60)} h ${min % 60} min ago` : `${Math.floor(min / 1440)} days ago`;
+  const late = min > 240;
+  when.textContent = late ? `These numbers are old: last updated ${ago}` : `Updated ${ago} · refreshes every hour`;
+  when.className = late ? "late" : "";
+}
+async function load() {
+  try {
+    const r = await fetch("data.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    const {channels} = await r.json();
+    rows.replaceChildren(...channels.map(c => {
+      const tr = document.createElement("tr"), th = document.createElement("th"), a = document.createElement("a"), img = document.createElement("img");
+      th.scope = "row";
+      a.href = "https://www.youtube.com/@" + encodeURIComponent(c.handle);
+      a.target = "_blank"; a.rel = "noopener";
+      img.src = "logos/" + encodeURIComponent(c.handle) + ".jpg"; img.alt = "";
+      a.append(img, c.name); th.append(a); tr.append(th);
+      for (const [key, label] of columns) {
+        const td = document.createElement("td");
+        td.dataset.label = label;
+        td.textContent = c[key].toLocaleString("en-US");
+        tr.append(td);
+      }
+      return tr;
+    }));
+    oldest = Math.min(...channels.map(c => Date.parse(c.updated)));
+    clock();
+  } catch (e) {
+    if (!oldest) when.textContent = "The numbers could not be loaded. Please refresh the page.";
+  }
+}
+load();
+setInterval(load, 300000);
+setInterval(clock, 30000);
+</script>
+</body>
+</html>

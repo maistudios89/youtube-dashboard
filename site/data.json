@@ -1,0 +1,34 @@
+{
+ "channels": [
+  {
+   "handle": "CosmosInMinutes",
+   "name": "Cosmos In Minutes",
+   "subscribers": 22,
+   "long_views": 427,
+   "shorts_views": 15522,
+   "long_count": 4,
+   "shorts_count": 21,
+   "updated": "2026-12-29T06:17:12Z"
+  },
+  {
+   "handle": "TheWhatIfDay",
+   "name": "The What If Day",
+   "subscribers": 3,
+   "long_views": 16,
+   "shorts_views": 208,
+   "long_count": 4,
+   "shorts_count": 12,
+   "updated": "2026-12-29T06:17:11Z"
+  },
+  {
+   "handle": "HappyTearsClub",
+   "name": "Happy Tears Club",
+   "subscribers": 3,
+   "long_views": 0,
+   "shorts_views": 40,
+   "long_count": 0,
+   "shorts_count": 12,
+   "updated": "2026-12-29T06:17:11Z"
+  }
+ ]
+}

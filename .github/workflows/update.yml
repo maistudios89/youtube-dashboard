@@ -1,0 +1,36 @@
+name: Update dashboard
+on:
+  schedule:
+    - cron: "17 * * * *"   # every hour
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 update.py
+      - name: Save the numbers
+        run: |
+          git add site
+          git diff --cached --quiet && exit 0
+          git -c user.name=dashboard -c user.email=dashboard@users.noreply.github.com commit -qm "Numbers updated"
+          git pull -q --rebase && git push -q
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Report a channel that could not be read
+        run: test ! -e incomplete
