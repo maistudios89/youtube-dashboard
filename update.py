@@ -1,6 +1,8 @@
-"""Reads the public numbers of the channels from YouTube and writes site/data.json and the logos.
+"""Reads the channels' monetization progress and writes site/data.json and the logos.
 
-Only public information, no login and no key. A channel that cannot be read keeps its last good numbers.
+Subscribers and dates come from the public YouTube pages. Watch hours are not public: each channel owner's own
+read-only Google Apps Script (its address is in WATCH) gives the totals. No login and no key is kept here.
+A channel that cannot be read keeps its last good numbers.
 Run: python update.py
 """
 import json
@@ -16,6 +18,8 @@ CHANNELS = {  # handle: channel id
     "CosmosInMinutes": "UCo7KmzSJcSEgLfagdIF__zg",
     "TheWhatIfDay": "UCWJMI85-FDBSKG5izT1LoKA",
     "HappyTearsClub": "UC8znVW5dLB6BnClnJyUHvDA",
+}
+WATCH = {  # handle: address of the channel's script, once its owner has allowed it
 }
 SITE = Path(__file__).parent / "site"
 DATA = SITE / "data.json"
@@ -83,34 +87,62 @@ def tab(cid, name):
     raise ValueError("the video list does not end")
 
 
-def views(video):
-    for block in find(api("updated_metadata", videoId=video), "videoViewCountRenderer"):
+def video(vid):
+    """Views and publishing day of one public video."""
+    data = api("updated_metadata", videoId=vid)
+    for block in find(data, "videoViewCountRenderer"):
         text = block["viewCount"].get("simpleText") or "".join(r["text"] for r in block["viewCount"]["runs"])
-        return 0 if text.lower().startswith("no ") else number(text)
-    raise ValueError(f"no view count for {video}")
+        day = re.search(r"[A-Z][a-z]{2} \d{1,2}, \d{4}", json.dumps(list(find(data, "dateText"))))
+        return 0 if text.lower().startswith("no ") else number(text), day and datetime.strptime(day[0], "%b %d, %Y").date()
+    raise ValueError(f"no view count for {vid}")
+
+
+def watched(handle, cid):
+    """Long video hours of the last 365 days and counted Shorts views of the last 90 days."""
+    data = json.loads(fetch(WATCH[handle]))
+    if data["channel"] != cid:
+        raise ValueError("the script answers for another channel")
+    kind = lambda row: re.sub("[^a-z]", "", row[0].lower())
+    minutes = sum(r[1] for r in data["last365days"] if kind(r) in ("videoondemand", "livestream"))
+    return round(minutes / 60, 1), sum(r[2] for r in data["last90days"] if kind(r) == "shorts")
 
 
 def read(handle, cid, old):
     first, long, shorts = tab(cid, "videos")
     _, long2, shorts2 = tab(cid, "shorts")   # without that kind of video YouTube shows the other tab instead
     long, shorts = long | long2, shorts | shorts2
-    if (old.get("long_count") and not long) or (old.get("shorts_count") and not shorts):
+    if old.get("videos") and not long | shorts:
         raise ValueError("the video list came back empty")
     header = json.dumps(first["header"], ensure_ascii=False)
     subs = re.search(r'"([\d.,]+[KMB]?|No) subscribers?\b', header)
     meta = next(find(first, "channelMetadataRenderer"))
     if not subs or meta["externalId"] != cid:
         raise ValueError("the channel page looks different")
-    with ThreadPoolExecutor(4) as pool:
-        long_views, shorts_views = sum(pool.map(views, sorted(long))), sum(pool.map(views, sorted(shorts)))
-    logo = re.sub(r"=s\d+", "=s176", meta["avatar"]["thumbnails"][0]["url"])
+    with ThreadPoolExecutor(6) as pool:
+        info = dict(zip(sorted(long | shorts), pool.map(video, sorted(long | shorts))))
+    days = [d for _, d in info.values() if d]
+    start = min(days).isoformat() if days else old.get("start")
+    new = {"handle": handle, "name": meta["title"], "subscribers": 0 if subs[1] == "No" else number(subs[1]),
+           "start": start, "videos": len(info), "watch_hours": None,
+           # Until the script answers: all public views of the Shorts, right only while the channel is younger than 90 days.
+           "shorts_views": sum(info[v][0] for v in shorts), "exact": False}
+    if start and (datetime.now(timezone.utc).date() - datetime.fromisoformat(start).date()).days > 90:
+        new["shorts_views"] = None
+    if handle in WATCH:
+        try:
+            new["watch_hours"], new["shorts_views"] = watched(handle, cid)
+            new["exact"] = True
+        except Exception as e:
+            print(f"{handle}: watch hours not read, last ones kept ({type(e).__name__}: {e})", file=sys.stderr)
+            Path("incomplete").touch()
+            if old.get("exact"):
+                new.update({k: old[k] for k in ("watch_hours", "shorts_views", "exact")})
     try:
+        logo = re.sub(r"=s\d+", "=s176", meta["avatar"]["thumbnails"][0]["url"])
         (SITE / "logos" / f"{handle}.jpg").write_bytes(fetch(logo, tries=2))
     except OSError as e:
         print(f"{handle}: logo not refreshed ({e})", file=sys.stderr)
-    return {"handle": handle, "name": meta["title"], "subscribers": 0 if subs[1] == "No" else number(subs[1]),
-            "long_views": long_views, "shorts_views": shorts_views, "long_count": len(long), "shorts_count": len(shorts),
-            "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    return {**new, "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
 def main():

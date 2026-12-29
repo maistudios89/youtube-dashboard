@@ -4,31 +4,34 @@
    "handle": "CosmosInMinutes",
    "name": "Cosmos In Minutes",
    "subscribers": 22,
-   "long_views": 428,
-   "shorts_views": 15546,
-   "long_count": 4,
-   "shorts_count": 21,
-   "updated": "2026-12-29T06:29:09Z"
+   "start": "2026-12-24",
+   "videos": 25,
+   "watch_hours": null,
+   "shorts_views": 15522,
+   "exact": false,
+   "updated": "2026-12-29T07:01:04Z"
   },
   {
    "handle": "TheWhatIfDay",
    "name": "The What If Day",
    "subscribers": 3,
-   "long_views": 16,
+   "start": "2026-12-25",
+   "videos": 16,
+   "watch_hours": null,
    "shorts_views": 208,
-   "long_count": 4,
-   "shorts_count": 12,
-   "updated": "2026-12-29T06:29:09Z"
+   "exact": false,
+   "updated": "2026-12-29T07:01:04Z"
   },
   {
    "handle": "HappyTearsClub",
    "name": "Happy Tears Club",
    "subscribers": 3,
-   "long_views": 0,
-   "shorts_views": 40,
-   "long_count": 0,
-   "shorts_count": 12,
-   "updated": "2026-12-29T06:29:09Z"
+   "start": "2026-12-27",
+   "videos": 12,
+   "watch_hours": null,
+   "shorts_views": 42,
+   "exact": false,
+   "updated": "2026-12-29T07:01:03Z"
   }
  ]
 }

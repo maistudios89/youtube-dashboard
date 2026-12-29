@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>YouTube Channels Dashboard</title>
+<title>YouTube Monetization Dashboard</title>
 <style>
 :root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--ink:#171716;--soft:#63625d;--line:#e4e3de;--warn:#9a4a00}
 @media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1c1c1a;--ink:#f4f3ef;--soft:#a9a79f;--line:#32312e;--warn:#ffb067}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:960px;margin:0 auto;padding:48px 24px}
+main{max-width:1080px;margin:0 auto;padding:48px 24px}
 h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
 #when{margin:0 0 28px;color:var(--soft)}
 #when.late{color:var(--warn)}
@@ -18,35 +18,76 @@ table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card
 th,td{padding:20px 24px;text-align:right;border-top:1px solid var(--line)}
 thead th{border-top:0;font-size:14px;font-weight:600;color:var(--soft);padding-block:14px}
 th:first-child{text-align:left}
-td{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+td{vertical-align:top;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody th{vertical-align:middle}
+td b{display:block;font-size:25px;line-height:1.2;font-weight:650}
+td b i{font-style:normal;font-size:16px;font-weight:600}
+td span{display:block;color:var(--soft);font-size:15px}
+td .days{color:var(--ink);font-size:16px;font-weight:650;margin-top:4px}
+.notes{color:var(--soft);font-size:14px;margin:20px 0 0;padding-left:18px}
+.notes li{margin-bottom:4px}
 tbody th a{display:flex;align-items:center;gap:16px;color:inherit;text-decoration:none;font-size:18px;font-weight:650}
 tbody th a:hover{text-decoration:underline}
 a:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:6px}
 img{width:56px;height:56px;border-radius:50%;flex:none;background:var(--line)}
-@media (max-width:680px){
+@media (max-width:980px){
  main{padding:28px 16px}
  h1{font-size:24px}
- table,tbody{display:block;background:none;border:0;border-radius:0}
+ table,tbody{display:block;background:none;border:0;border-radius:0;overflow:visible}
  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- tr{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;padding:16px}
- tbody th{grid-column:1/-1;padding:0 0 14px;border:0}
- td{padding:0;border:0;text-align:left;font-size:22px;align-self:end}
- td::before{content:attr(data-label);display:block;font-size:13px;font-weight:500;color:var(--soft)}
+ tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;padding:16px}
+ tbody th{display:block;padding:0 0 12px;border:0}
+ td{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line);text-align:right}
+ td::before{content:attr(data-label);grid-column:1/-1;text-align:left;font-size:14px;font-weight:600;color:var(--soft)}
+ td b{grid-column:1/-1;text-align:left;font-size:24px}
+ td .of{grid-column:1;text-align:left}
+ td .days{grid-column:2;margin:0}
 }
 </style>
 </head>
 <body>
 <main>
-<h1>YouTube Channels</h1>
+<h1>YouTube Monetization</h1>
 <p id="when" role="status">Loading…</p>
 <table>
-<thead><tr><th scope="col">Channel</th><th scope="col">Subscribers</th><th scope="col">Long video views</th><th scope="col">Shorts views</th></tr></thead>
+<thead><tr><th scope="col">Channel</th><th scope="col">Subscribers</th><th scope="col">Watch hours</th><th scope="col">Shorts views</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
+<ul class="notes" id="notes"></ul>
 </main>
 <script>
 const rows = document.getElementById("rows"), when = document.getElementById("when");
-const columns = [["subscribers", "Subscribers"], ["long_views", "Long video views"], ["shorts_views", "Shorts views"]];
+// YouTube raises the entry bar for new applicants on February 1, 2027 (support.google.com/youtube/thread/451804019).
+const raised = Date.now() >= Date.parse("2027-02-01T08:00:00Z");
+const columns = [["subscribers", "Subscribers", 1000, 0], ["watch_hours", "Watch hours", raised ? 8000 : 4000, 365], ["shorts_views", "Shorts views", raised ? 20e6 : 10e6, 90]];
+const show = n => n.toLocaleString("en-US");
+const line = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+function cell(c, [key, label, goal, window]) {
+  const td = document.createElement("td"), now = c[key];
+  td.dataset.label = label;
+  if (now === null) {
+    td.append(line("b", "–"), line("span", `? / ${show(goal)}`, "of"));
+  } else {
+    const have = Math.floor(now);
+    const big = line("b", have >= goal ? "Done ✓" : show(goal - have) + " ");
+    if (have < goal) big.append(line("i", "needed"));
+    td.append(big, line("span", `${show(have)} / ${show(goal)}`, "of"));
+  }
+  if (window) {
+    const left = c.start ? window - Math.floor((Date.now() - Date.parse(c.start)) / 864e5) : window;
+    td.append(line("span", left > 0 ? `${left} days left` : `last ${window} days`, "days"));
+  } else td.append(line("span", "no time limit", "days"));
+  return td;
+}
+function notes(channels) {
+  const out = ["To earn from ads: 1,000 subscribers, plus either the watch hours or the Shorts views. You don't need both.",
+    "Days left are counted from the channel's first video. After that nothing is lost: YouTube always counts the last 365 days for watch hours and the last 90 days for Shorts."];
+  if (!raised) out.push("From February 1, 2027 YouTube asks new applicants for 8,000 watch hours or 20 million Shorts views.");
+  if (channels.some(c => c.watch_hours === null)) out.push("“–” means the number is not connected yet.");
+  if (channels.some(c => !c.exact)) out.push("Shorts views are all public views for now; YouTube may count fewer.");
+  if (channels.some(c => c.exact)) out.push("Watch hours and Shorts views come from YouTube Analytics, which runs 2 to 3 days behind. The final count is in YouTube Studio under Earn.");
+  document.getElementById("notes").replaceChildren(...out.map(t => line("li", t)));
+}
 let oldest = 0;
 function clock() {
   if (!oldest) return;
@@ -68,14 +109,10 @@ async function load() {
       a.target = "_blank"; a.rel = "noopener";
       img.src = "logos/" + encodeURIComponent(c.handle) + ".jpg"; img.alt = "";
       a.append(img, c.name); th.append(a); tr.append(th);
-      for (const [key, label] of columns) {
-        const td = document.createElement("td");
-        td.dataset.label = label;
-        td.textContent = c[key].toLocaleString("en-US");
-        tr.append(td);
-      }
+      tr.append(...columns.map(k => cell(c, k)));
       return tr;
     }));
+    notes(channels);
     oldest = Math.min(...channels.map(c => Date.parse(c.updated)));
     clock();
   } catch (e) {
