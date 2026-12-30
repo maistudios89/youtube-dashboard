@@ -3,13 +3,13 @@
   {
    "handle": "CosmosInMinutes",
    "name": "Cosmos In Minutes",
-   "subscribers": 21,
+   "subscribers": 22,
    "start": "2026-12-24",
    "videos": 35,
-   "watch_hours": 2.9,
-   "shorts_views": 7827,
+   "watch_hours": 3.3,
+   "shorts_views": 9517,
    "exact": true,
-   "updated": "2026-12-30T19:26:40Z"
+   "updated": "2026-12-30T20:17:13Z"
   },
   {
    "handle": "TheWhatIfDay",
@@ -18,9 +18,9 @@
    "start": "2026-12-25",
    "videos": 24,
    "watch_hours": 0.3,
-   "shorts_views": 313,
+   "shorts_views": 314,
    "exact": true,
-   "updated": "2026-12-30T19:26:40Z"
+   "updated": "2026-12-30T20:17:13Z"
   },
   {
    "handle": "HappyTearsClub",
@@ -29,9 +29,9 @@
    "start": "2026-12-27",
    "videos": 15,
    "watch_hours": 0.0,
-   "shorts_views": 2,
+   "shorts_views": 26,
    "exact": true,
-   "updated": "2026-12-30T19:26:40Z"
+   "updated": "2026-12-30T20:17:13Z"
   }
  ]
 }
