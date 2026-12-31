@@ -6,10 +6,10 @@
    "subscribers": 22,
    "start": "2026-12-24",
    "videos": 40,
-   "watch_hours": 3.3,
-   "shorts_views": 9517,
+   "watch_hours": 3.9,
+   "shorts_views": 9672,
    "exact": true,
-   "updated": "2026-12-31T19:48:06Z"
+   "updated": "2026-12-31T20:44:19Z"
   },
   {
    "handle": "TheWhatIfDay",
@@ -18,20 +18,20 @@
    "start": "2026-12-25",
    "videos": 28,
    "watch_hours": 0.3,
-   "shorts_views": 314,
+   "shorts_views": 315,
    "exact": true,
-   "updated": "2026-12-31T19:48:06Z"
+   "updated": "2026-12-31T20:44:19Z"
   },
   {
    "handle": "HappyTearsClub",
    "name": "Happy Tears Club",
    "subscribers": 3,
    "start": "2026-12-28",
-   "videos": 17,
+   "videos": 18,
    "watch_hours": 0.0,
-   "shorts_views": 26,
+   "shorts_views": 27,
    "exact": true,
-   "updated": "2026-12-31T19:48:06Z"
+   "updated": "2026-12-31T20:44:18Z"
   }
  ]
 }
